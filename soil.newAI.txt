@@ -1,0 +1,198 @@
+Abstract
+An appropriate assessment of soil and choice of crops is the key to sustainable agriculture and food security. Lab based soil testing is precise though to smallholder farmers it is out of the reach due to the high cost, the necessity of a lab, and other logistical challenges. This paper presents a region aware, soil based crop recommendation system which combines deep learning, which classifies the soil type with laboratory verified soil nutrient data, and thus, whose crop selection is accurate. Our framework is a bit smarter than making a direct attempt to estimate nutrients based on images a task that is notoriously hard, instead our framework is a two-step one. The first is that a convolutional neural network (EfficientNetB0) identifies the type of soil based on an image captured using a smartphone. That categorization then serves as an index to find real chemical soil data of region specific reliable datasets. A region decision module verifies the position of the user and either results in the use of Gujarat Lab Dataset (120 samples with detailed soil parameters) or Kaggle general dataset. After getting the soil measurements (N, P, K, pH, temperature, humidity, rainfall), they are inputted into a CatBoost classifier trained on 2,200 samples of 22 different types of crops. Accuracy of the crop recommendation by this classifier is 99.77%. The CNN classifier in its original form was then trained with 1,553 soil images of four classes (Alluvial, Black, Clay, Red) and produced a test accuracy of 34.51%. Through the fine analysis of errors, it is possible to note that the model experiences difficulties in the discrimination of visually comparable soils types, particularly when the capture conditions are changing. The entire system is implemented as a PyQt desktop application and a Streamlit web dashboard, therefore being potentially applicable in the field. Our project is a interdisciplinary project between computer vision and agronomic science which provides a low-cost precision farming tool with scalability to regions with limited resources.
+
+Index Terms Soil Classification, Crop Recommendation, Deep Learning, EfficientNetB0, CatBoost, Smart Agriculture, Precision Farming, RegionAware Systems, Transfer Learning.
+
+I. INTRODUCTION
+A. Background and Motivation
+The agricultural industry is the cornerstone of the global food security and it sustains the livelihoods of more than a quarter of the globe and plays a major role in the economy of developing countries. Agriculture in India is a contributor of about 58% of population in rural India and 18% of the GDP in India. However, the agricultural industry is experiencing colossal stress in the 21 st century: by 2050 the world population is estimated to reach 9.7 billion people, climatic changes are turning weather patterns unpredictable, the health of the soil is worsening, water is becoming scarcer and we badly need to find a way to produce more without having such an adverse effect on nature.
+
+B. The Problem of Soil Evaluation.
+The health of the soil is arguably the most basic of all those factors which influence the amount of food that we are able to grow. Soil is not an inert medium, but it is a living and moving ecosystem, which does many important things:
+
+Nutrient reservoir: the nutrient provides the necessary macro-nutrients (N, P, K) and micronutrients to plants.
+
+Water management: it regulates the velocity at which the water penetrates the soil, is retained and is made very accessible to the crops.
+
+Biological habitat: it contains a gigantic diversity of microbes that promote the well-being of plants.
+
+Carbon sequestration: it is a significant part of combating climate change.
+
+Ecosystem services: it sustains biodiversity, nutrient cycling and pollution buffering.
+
+Learning the composition of soil sand, silt, clay, and organic matter and the chemical characteristics of the soil is thus important when selecting the appropriate crops, nutrient management, irrigation planning, land conservation, and sustainable farming.
+
+The conventional soil tests require laboratory testing on samples collected in the field. The typical steps are:
+
+Field sampling: pick representative samples at multiple locations.
+
+Preparation of the sample: dry, grind and sieve.
+
+Lab work: perform chemical extractions and instrumentation.
+
+Interpretation: translate the analysis findings into practice.
+
+C. The Fulfillment of Image Soil Analysis.
+The recent advancements in computer vision and deep learning can provide an escape out of these issues. The visual aspects of soil are usually linked to the physical and chemical characteristics of soil as summarized in Table II.
+Visual inspection is already being used as a first-line assessment by the experienced farmers and agronomists. Automatizing that experience and converting it into computerized vision may allow the soil analysis to become widespread. Farmers would have the opportunity of using their smartphones to take a photo and receive results immediately and enjoy a system that can expand to millions of users. Spatial variability would be captured using multiple images per field and the changes in soil would be determined by repeated imaging with time.
+
+D. Convolutional Neural Networks in Agriculture.
+Convolutional neural networks (CNNs) have redefined computer vision because they can automatically learn hierarchical features of raw images. They are not learning features using hand-crafted features, but they are learning the optimal representations based on the training data:
+
+Raw Pixels -arrow- Edges -arrow- Textures -arrow- Parts -arrow- Objects -arrow- Concepts
+
+CNNs have effectively been applied in agriculture in:
+
+identifying plant diseases using image of leaves,
+
+classification of crop-types using aerial images,
+
+identifying the weeds and crops to be sprayed with accuracy,
+
+estimating fruit yields, and
+
+detecting land cover using satellite information.
+
+However, when applied to soil images, CNNs also pose their own problems:
+
+Large intra-class variability: the intra-class variability could be very high as the same soil type may appear quite diverse under various conditions of moisture level, lighting, and tillage.
+
+Minor differences in-between classes: soils of different types may appear quite similar.
+
+Background interference: analysis gets difficult due to crop residue, rocks and shadows.
+
+Small labeled data: constructing large heterogeneous soil image datasets is labor intensive.
+
+E. Shortcomings of Direct Nutrient Estimation using Images.
+More and more papers have attempted to estimate soil chemical characteristics (N, P, K, pH) directly by images using regression models. However, the method has some basic barriers:
+
+Physical constraint: numerous chemical characteristics do not display a visual counterpart. Take the case of nitrogen, you cannot estimate the content of nitrogen by merely looking at the surface.
+
+Spectral limitation: standard RGB cameras can only record three wide wavelengths, which leaves the near-infrared and shortwave infrared where soil minerals are most prominent.
+
+Environmental confounding: surface moisture, organic matter, and roughness are all contributors to reflectance and they can conceal the chemical signal.
+
+Generalization failure: when a model is trained in one area, it often fails when generalized to other soil types or in other environmental conditions.
+
+Consequently, there is a tendency of over-optimism in reported accuracies in direct nutrient prediction, which fail in actual practice. There should be a stronger strategy.
+
+F. Proposed Hybrid Framework
+This paper presents a hybrid, region aware system that does not fall into the traps of direct nutrient estimation, but leverages the merits of direct computer vision and the conventional science of soil. The overall system architecture is presented in figure 1.
+
+The key innovations are:
+
+Nor nutrient regression: the CNN does not attempt to predict nutrients, it does so by classifying a categorical soil type.
+
+Region-sensitive dataset selection: the user location informs the system of what dataset of soil nutrient to be used.
+
+Reputable nutrient recovery: when we are informed about the type of soil and the area, we extract the real chemical characteristics out of the laboratory tested materials.
+
+Hybrid recommendation logic:
+
+In the case of Gujarat region: we directly look at crop by using Gujarat Lab Dataset.
+
+In other parts: we apply machine learning (CatBoost) in order to forecast the most suitable crop.
+
+Practical implementation: we not only give a PyQt desktop application, but also a streamlit web dashboard, meaning the system can be really used in the field.
+
+G. Contributions of this Research.
+The primary contributions of the work are:
+
+An innovative hybrid system integrating image classification of deep learning devices and conventional soil science samples.
+
+The close analysis of EfficientNetB0 to classify soil types with the help of 1,553 real-world soil pictures.
+
+A geolocated retrieval system based on the Gujarat Lab Dataset and Kaggle Crop Recommendation Dataset.
+
+Recommendation system A high-performance crop recommendation system based on CatBoost with 99.77% accuracy.
+
+A complete go-end application using PyQt and Streamlit.
+
+A fully documented reproducible methodology.
+
+An analysis of errors, critical analysis, and identification of where the model is weak and why.
+
+Practical experience on how to implement precision agriculture in resource-limited settings, as well as certain suggestions on how to do so.
+II. RELATED WORKS
+A. Soil Classification and Digital Soil Mapping.
+Digital soil mapping (DSM) has emerged as a fundamental instrument of forecasting soil properties though computational models. Theoretical framework McBratney et al. provided the framework of SCORPAN [1]. Subsequently, Minasny and McBratney pointed out the significance of the spatial statistical models and machine learning in the field of soil mapping [2]. Vis-NIR spectroscopy is also a common technique used to make estimates of soil properties. Viscarra Rossel et al. demonstrated that the spectral reflectance techniques were able to provide reasonable estimates of the soil organic carbon, as well as other properties, with the appropriate wavelength bands [3]. Again, these techniques are still based on specialized sensors, as opposed to regular RGB cameras.
+
+B. Deep Learning in Agriculture.
+In the agricultural sector, deep learning has been very influential on computer vision. Kamilaris and Prenafeta-Boldu employ a survey of over 40 applications in agriculture such as the detection of plant diseases, crop detection and yield prediction [4]. The increase in using CNNs in precision farming was also reported by Liakos et al. [5].
+
+CNNs have been useful in image-based classification. The AlexNet deep learning model by Krizhevsky et al. introduced the revolution of deep learning [6]. Subsequent architectures such as ResNet and EfficientNet enhanced the efficiency feature representation. Tan and Le proposed a model scaling compound with EfficientNet, and it has state-of-the-art performance with a lower computational cost and is therefore suitable to edge and mobile deployment [7,8]. In spite of these developments, soil image classification has got very little focus compared to plant or fruit image analysis. The surfaces of soils are very diverse depending on moisture, light, and aggregation and, therefore, classification is more difficult [8].
+
+C. RGB restrictions to estimating soil properties.
+There are studies examining the issue of estimating soil properties using reflectance data. As Rossel and Behrens demonstrated, a combination of machine learning with diffuse reflectance spectroscopy is able to predict different soil properties [9]. However, they emphasized that the predictive power is much enhanced by inclusion of near-infrared and mid-infrared bands.
+
+The application of RGB by itself is spectral resolution limited. Viscarra Rossel et al. have observed that diagnostic characteristics of most of the chemical properties of soil are not visible [3]. This is a physical limit that it is extremely hard to estimate N, P, and K concentrations only with RGB pictures.
+
+Better alternatives would be to employ hybrid solutions that will integrate visual classification with structured agronomic data.
+
+D. Machine Learning in Recommendation of Crop.
+Supervised learning strategies have slowly replaced rule-based advisory systems. The reason why the random forests and gradient boosting models are popular is that they address nonlinear agricultural data. Random forests were demonstrated to be useful in large-scale crop yields prediction by Jeong et al. [10]. XGBoost and CatBoost are gradient boosting approaches that have gained popularity due to their capability to deal with categorical variables and to provide generalization. CatBoost is a tabular-data-friendly order-boosting algorithm that was proposed by Prokhorenkova et al. to prevent target leakage with great success [11]. The recent research on crop recommendation based on soil and climatic parameters makes it clear that Ensemble models are highly accurate in their classification. The majority of these studies however make the assumption that correct soil laboratory data are easily accessible in the rural regions, which is not usually the case.
+II. MATERIALS AND METHODS
+A. Dataset Description
+We combine three different datasets in our system: a CNN (soil images) training dataset, a dataset on the soil nutrients in the region (Gujarat), and a general crop recommendation dataset (Kaggle).
+
+1) Soil Image Dataset
+The dataset of soil images is made up of 1,553 RGB images of four agricultural significant soil types present in India, as outlined in Table IV.
+
+
+
+
+
+
+
+B. Future Work
+1) Short-term (3-6 months) Improvements.
+Expand Soil Image Dataset:
+5,000+ images in 8-10 soil types, have metadata (moisture, lighting, location, capture device), even distribution of classes (minimum 400 images per class).
+
+Enhanced CNN Architectures:
+Attempt EfficientNetB3, ResNet50, and vision transformers; apply ensemble; apply advanced augmentation (mixup, cutmix).
+
+Improved Preprocessing:
+Per add color constancy normalization, illumination correction, texture enhancement.
+
+Uncertainty Quantification:
+Apply Monte Carlo dropout, test-time augmentation, and confidence calibration.
+
+2) Medium-Term (612 months) Improvements.
+Multimodal Integration:
+Blend pictures with spectral information, blending weather predictions, incorporating satellite photos.
+
+Along widened Geographic Scope:
+Collaborate with the agricultural universities in every state of India, gather state-specific data, train state-specific models.
+
+Mobile Application:
+Develop Android/iOS native applications, allow inference on the device, offline.
+
+Continuous Learning:
+Gather feedback, retrain model pipeline, apply active learning to problematic cases.
+
+3) Long‑Term Vision (1–3 years)
+Intensive Decision Support System:
+Insert recommendations on fertilizers, irrigation, prediction of pests/diseases, prediction of yield, and economic analysis (profit maximization).
+
+IoT Sensor integration:
+Real-time monitoring, soil moisture, weather stations, drone-based monitoring.
+
+Traceability based on blockchain:
+Document soil health indicators, monitor source of crops, ensure sustainability.
+
+Farmer Network:
+Encourage sharing of knowledge with the community, peer-to-peer recommendations and record of success stories.
+
+VI. CONCLUSION
+The present paper has presented the region-aware and soil-based crop recommendation system which integrates deep learning-based soil type classification with soil nutrient datasets, lab-validated and CatBoost-driven crop recommendation. We suggested an intermediate architecture in which the image classification of soil type is being done, which is achievable, rather than attempting to estimate nutrients directly, which cannot be trusted. The soil type that has been predicted is then referred to to seek actual chemical properties in reputable region-specific databases.
+
+EfficientNetB0 was tested on a real-world dataset of 1,553 soil images of four soil types with a test accuracy of 34.51%. A more detailed analysis of errors revealed that red soil is the most distinguishable one (recall 0.94), whereas black and clay soils are frequently mixed with one another as they resemble each other. This CNN performance, however, was small; nonetheless, the CatBoost crop recommendation module has 99.77% accuracy on 22 crop classes. This ascertains that crop parameter like N, P, K, pH, temperature, humidity and rainfall are very predictive of crop suitability.
+
+The region decision module is smart enough to direct queries to either the Gujarat Lab Dataset (120 samples) or the Kaggle General Dataset (2,200 samples), but attempts to use local soil data wherever possible. The entire system is deployed as PyQt desktop application and a Streamlit web dashboard, which enables it to be deployed in the field in resource limited environments.
+
+Some of the experiences that we have been able to do in our experiment have some significant results. Image-based classification of soils is still not where we want to be-we are getting a 34.51% classification on the heterogeneous data as compared to 8792% accuracy on similar data in other optimistic experiments. Such gap demonstrates the difference between test conditions in the lab and the reality of deployment, and it indicates that more realistic evaluation protocols are necessary. The dark soils (black, clay) exhibit a high level of visual overlap compared to red soil because of its high recall (a strong visual signature, iron oxide). Significantly, our hybrid methodology can overcome these CNN drawbacks by dissociating soil classification and nutrient estimation and use lab-confirmed datasets to make crop recommendations. The fact that CatBoost has almost performed perfectly also indicates that gradient boosting approaches are very useful on tabular agronomic data.
+
+In practical terms, the system has considerable advantages: the farmers will receive low-cost soil assessment without the laboratory cost, quick (about 1 second) end-to-end advice, and available desktop and web interfaces which are based on scientific data. To the researchers, this work offers a realistic benchmark in classifying soil images on heterogenous datasets, a detailed analysis of errors that sheds light on the dominant failure modes, and clear recommendations to improve the work in the future. It demonstrates to policymakers and agricultural agencies that scalable, data-driven technologies can be used to facilitate evidence-based crop planning, manage resources efficiently, and sustainably produce crops.
+
+All in all, this study is a valuable contribution toward making soil analysis and crop planning cheap and portable. Our framework will provide a practical resolution to the issue, combining the pattern recognition features of deep learning with the accuracy of lab-confirmed soil data that will address the existing technical constraints and add value to the real-world agricultural decision-making process. The low CNN accuracy (34.51) is not claimed as a weakness in order to conceal the truth but rather to reflect the reality of the state of art with difficult real-world data. Such openness is the key to establishing achievable expectations and directing future studies to the most urgent issues. With the increase in datasets, the models, and the maturity of deployment platforms, systems such as ours will become more and more useful in the sustainable agriculture support and the increase of food security as well as in providing farmers with actionable information. The path between demonstration in the lab to an actual solution deployed in the field is a far distance, and every sincere assessment gets us nearer to our actual accessible precision agriculture.

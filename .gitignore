@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+*.egg
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Training data (large - can be re-downloaded)
+data/Dataset/
+
+# Training artifacts (can be regenerated)
+catboost_info/
+models/__pycache__/
+models/cnn_plots/
+models/crop_ml_plots/
+models/gujart_ml_plots/
+models/gujarat_analytics/
+models/gujar_analytics/
+
+# Output / paper figures
+Ouputforpaper/
+
+# Training scripts (not needed for deployment)
+models/train_*.py
+retrain_cnn.py
+retrain_cnn.bat
+create_gujart_sample.py
+validate_cnn.py
+test_metrics.py
